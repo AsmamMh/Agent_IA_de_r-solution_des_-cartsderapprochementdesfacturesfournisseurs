@@ -1,0 +1,13 @@
+{
+  "case_key": "undelivered-item",
+  "title": "Article facturé mais non livré",
+  "scenario": "Les 6 capteurs de température sont facturés alors que le bon de livraison n'atteste que les 4 servomoteurs.",
+  "category": "undelivered_item",
+  "expected_decision": "pay_partially",
+  "expected_discrepancy_types": [
+    "undelivered_item"
+  ],
+  "expected_explanation": "Le BL n'atteste que la livraison de 4 servomoteurs E-710 ; les 6 capteurs E-720 (270,00 €) sont facturés sans avoir été reçus. Les lignes effectivement livrées sont payables : 4 × 320,00 € = 1 280,00 € HT.",
+  "expected_payable_amount": 1280.0,
+  "notes": "Ligne facturée sans réception : paiement partiel des lignes livrées."
+}

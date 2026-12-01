@@ -1,0 +1,69 @@
+[project]
+name = "invoiceflow-backend"
+version = "0.1.0"
+description = "Document Matching & Reconciliation Platform Backend"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "sqlalchemy>=2.0.0",
+    "alembic>=1.12.0",
+    # SQLAlchemy 2.x resolves postgresql:// URLs to the psycopg 3 driver.
+    "psycopg[binary]>=3.1",
+    "psycopg2-binary>=2.9.9",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "pymupdf>=1.23.0",
+    "python-docx>=1.1.0",
+    "reportlab>=4.0.0",
+    "rapidfuzz>=3.5.0",
+    "boto3>=1.29.0",
+    "python-multipart>=0.0.6",
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    # LLM multimodal avec appel d'outils (remplace Azure Form Recognizer).
+    "openai>=1.12.0",
+    # Langfuse SDK v3 line is the one compatible with the self-hosted v2 server
+    # used in docker-compose.yml.
+    "langfuse>=3.0.0,<4.0.0",
+]
+
+[project.optional-dependencies]
+# Dependances de test : installees dans l'image Docker pour que la suite de
+# tests soit executable dans le conteneur (`docker compose exec backend pytest`).
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "httpx>=0.25.0",
+]
+# Outils de qualite de code (installes a la demande).
+lint = [
+    "black>=23.11.0",
+    "ruff>=0.1.6",
+    "mypy>=1.7.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+

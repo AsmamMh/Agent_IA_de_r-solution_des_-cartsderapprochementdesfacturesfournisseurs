@@ -1,0 +1,14 @@
+{
+  "case_key": "missing-item",
+  "title": "Ligne du bon de commande non facturée",
+  "scenario": "Une ligne du BC (30 lunettes de protection) n'a été ni livrée ni facturée : la facture est incomplète.",
+  "category": "missing_item",
+  "expected_decision": "pay_partially",
+  "expected_discrepancy_types": [
+    "missing_item",
+    "amount_mismatch"
+  ],
+  "expected_explanation": "La ligne D-620 « Lunettes de protection incolore » (30 × 9,90 € = 297,00 €) figure au BC mais n'a été ni livrée (absente du BL) ni facturée : le total facturé (420,00 € HT) est inférieur au total commandé (717,00 € HT). La ligne conforme livrée et facturée est payable (100 × 4,20 € = 420,00 € HT) ; la ligne manquante doit être régularisée avec le fournisseur.",
+  "expected_payable_amount": 420.0,
+  "notes": "Ligne du BC non facturée (et non livrée) : seul le montant livré est payable."
+}

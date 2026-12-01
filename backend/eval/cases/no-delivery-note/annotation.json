@@ -1,0 +1,14 @@
+{
+  "case_key": "no-delivery-note",
+  "title": "Facture sans bon de livraison",
+  "scenario": "Le dossier ne contient aucun bon de livraison : la réception n'est pas prouvée et le rapprochement à trois voies est impossible.",
+  "category": "delivery",
+  "expected_decision": "request_correction",
+  "expected_discrepancy_types": [
+    "missing_delivery_note",
+    "undelivered_item"
+  ],
+  "expected_explanation": "Aucun bon de livraison n'accompagne le dossier : la réception du chariot électrique n'est pas prouvée. Le rapprochement à trois voies est donc incomplet : le moteur signale un BL absent (MISSING_DELIVERY_NOTE) et une ligne facturée non livrée (UNDELIVERED_ITEM). La facture ne peut pas être libérée sans preuve de livraison : une attestation de réception (ou une facture corrigée) est demandée avant paiement.",
+  "expected_payable_amount": 0.0,
+  "notes": "Cas sans BL : la pièce de réception est absente, la facture n'est pas libérée."
+}

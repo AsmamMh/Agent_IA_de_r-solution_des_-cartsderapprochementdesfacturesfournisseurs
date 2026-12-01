@@ -1,0 +1,13 @@
+{
+  "case_key": "partial-delivery",
+  "title": "Livraison partielle facturée en totalité",
+  "scenario": "Le fournisseur livre 8 unités sur 10 commandées mais facture les 10.",
+  "category": "quantity",
+  "expected_decision": "pay_partially",
+  "expected_discrepancy_types": [
+    "partial_delivery"
+  ],
+  "expected_explanation": "Le bon de livraison atteste 8 unités d'A-310 livrées sur 10 commandées ; la facture ligne 1 porte 10 unités. Seul le montant des lignes effectivement livrées est payable : 8 × 100,00 € + 50 × 2,50 € = 925,00 € HT.",
+  "expected_payable_amount": 925.0,
+  "notes": "Cas canonique du sujet (livré 8 sur 10, facturé 10)."
+}

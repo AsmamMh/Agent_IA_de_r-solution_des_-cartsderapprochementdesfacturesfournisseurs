@@ -1,0 +1,169 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: invoiceflow
+      POSTGRES_PASSWORD: invoiceflow_dev
+      POSTGRES_DB: invoiceflow
+    ports:
+      - "5440:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoiceflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9100:9000"
+      - "9101:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # --- Langfuse : traces + coûts (observabilité de l'agent) ------------------
+  langfuse-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: langfuse
+      POSTGRES_PASSWORD: langfuse
+      POSTGRES_DB: langfuse
+    volumes:
+      - langfuse_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U langfuse"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  langfuse:
+    image: langfuse/langfuse:2
+    depends_on:
+      langfuse-db:
+        condition: service_healthy
+    environment:
+      # Langfuse v2 (self-hosted) attend une URL de base de donnees complete.
+      DATABASE_URL: postgresql://langfuse:langfuse@langfuse-db:5432/langfuse
+      LANGFUSE_SECRET: ${LANGFUSE_SECRET:-invoiceflow-dev-secret}
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:-invoiceflow-dev-nextauth}
+      NEXTAUTH_URL: http://localhost:3000
+      SALT: ${LANGFUSE_SALT:-invoiceflow-dev-salt}
+      # Media/blob storage is disabled: the evaluation only needs traces + costs.
+      LANGFUSE_S3_ENABLED: "false"
+      LANGFUSE_USE_AZURE_BLOB: "false"
+      LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES: "false"
+      TELEMETRY_ENABLED: "false"
+    ports:
+      - "3000:3000"
+    healthcheck:
+      # Next.js ecoute sur l'IP du conteneur (HOSTNAME), pas sur 127.0.0.1.
+      test: ["CMD-SHELL", "wget --quiet --spider http://$$HOSTNAME:3000/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  backend:
+    build:
+      # Root context: backend/Dockerfile copies from `backend/` (same convention as Railway)
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8100:8000"
+    environment:
+      DATABASE_URL: postgresql://invoiceflow:invoiceflow_dev@db:5432/invoiceflow
+      # --- LLM multimodal (appel d'outils) ---
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.minimax.io/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-MiniMax-M3.1-Flash}
+      LLM_TIMEOUT: ${LLL_TIMEOUT:-180}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-4096}
+      LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0}
+      PROMPT_VERSION: ${PROMPT_VERSION:-v1}
+      LLM_ENABLED: ${LLM_ENABLED:-true}
+      # "real" (defaut) ou "mock" : LLM simule, aucun appel reseau.
+      LLM_MODE: ${LLM_MODE:-real}
+      # --- Langfuse ---
+      LANGFUSE_ENABLED: ${LANGFUSE_ENABLED:-false}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-http://langfuse:3000}
+      # --- Tolérances du moteur de règles ---
+      TOLERANCE_QUANTITY: ${TOLERANCE_QUANTITY:-0}
+      TOLERANCE_QUANTITY_PCT: ${TOLERANCE_QUANTITY_PCT:-0}
+      TOLERANCE_PRICE_PCT: ${TOLERANCE_PRICE_PCT:-0.02}
+      TOLERANCE_AMOUNT: ${TOLERANCE_AMOUNT:-0.01}
+      TOLERANCE_TAX_PCT: ${TOLERANCE_TAX_PCT:-0.001}
+      ESCALATION_THRESHOLD_AMOUNT: ${ESCALATION_THRESHOLD_AMOUNT:-5000}
+      # --- Stockage ---
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET: invoiceflow
+      MINIO_USE_SSL: false
+      CORS_ORIGINS: "*"  # Override .env file - allow all origins in development
+      ENVIRONMENT: development
+      DEBUG: "true"
+    volumes:
+      - ./backend:/app
+      - uploads:/app/uploads
+      - ./assets:/app/assets
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # URL de l'API vue par le navigateur (injectee a la construction)
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8100}
+    ports:
+      - "3100:80"
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # --- Frontend en mode developpement (hot reload Vite) -----------------------
+  # Alternative au service `frontend` ci-dessus :
+  #   docker compose -f docker-compose.yml -f docker-compose.local.yml \
+  #                  -f docker-compose.dev.yml up -d frontend-dev
+  frontend-dev:
+    profiles: ["dev"]
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3200:3000"
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8100}
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  minio_data:
+  langfuse_db_data:
+  uploads:

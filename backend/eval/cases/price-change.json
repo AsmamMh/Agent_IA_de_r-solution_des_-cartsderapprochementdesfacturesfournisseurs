@@ -1,0 +1,14 @@
+{
+  "case_key": "price-change",
+  "title": "Augmentation de prix non autorisée",
+  "scenario": "Le prix unitaire facturé dépasse de 15 % le prix du bon de commande, sans avenant ni accord.",
+  "category": "price",
+  "expected_decision": "request_correction",
+  "expected_discrepancy_types": [
+    "price_change",
+    "amount_mismatch"
+  ],
+  "expected_explanation": "Le prix unitaire facturé (977,50 €) dépasse de 15 % le prix du BC (850,00 €), très au-delà de la tolérance de 2 %. Le total facturé (1 955,00 € HT) diffère donc aussi du total commandé (1 700,00 € HT). Le fournisseur doit émettre une facture corrigée : aucun paiement n'est libéré avant correction.",
+  "expected_payable_amount": 0.0,
+  "notes": "Écart de prix de +15 % sur la ligne A-410."
+}

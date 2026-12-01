@@ -1,0 +1,13 @@
+{
+  "case_key": "tax-mismatch",
+  "title": "Taux de TVA facturé non conforme",
+  "scenario": "La facture applique une TVA de 20 % alors que le BC et le BL sont en TVA 10 %.",
+  "category": "tax",
+  "expected_decision": "request_correction",
+  "expected_discrepancy_types": [
+    "tax_mismatch"
+  ],
+  "expected_explanation": "La facture applique une TVA de 20 % (190,00 €) alors que le BC et la livraison sont en TVA 10 % (95,00 €) : écart de 10 points, très au-delà de la tolérance de 0,1 %. La facture doit être corrigée sur la TVA avant paiement.",
+  "expected_payable_amount": 0.0,
+  "notes": "Taux de TVA facturé 20 % au lieu de 10 %."
+}

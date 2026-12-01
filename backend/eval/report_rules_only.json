@@ -1,0 +1,40 @@
+{
+  "rules_only": {
+    "total_cases": 9,
+    "evaluated_cases": 9,
+    "error_cases": 0,
+    "correct_decisions": 9,
+    "decision_accuracy": 1.0,
+    "false_approval_count": 0,
+    "false_approval_opportunities": 8,
+    "false_approval_rate": 0.0,
+    "human_intervention_cases": 8,
+    "human_intervention_rate": 0.8888888888888888,
+    "escalated_cases": 1,
+    "escalation_rate": 0.1111111111111111,
+    "mean_latency_ms": 202.44444444444446,
+    "p95_latency_ms": 911.0,
+    "total_latency_ms": 1822,
+    "total_cost_usd": 0.0,
+    "mean_cost_usd": 0.0,
+    "total_tokens_in": 0,
+    "total_tokens_out": 0,
+    "discrepancy_precision": 1.0,
+    "discrepancy_recall": 1.0
+  },
+  "rules_plus_agent": {},
+  "delta": {},
+  "relative_gain": {},
+  "higher_is_better": {
+    "decision_accuracy": true,
+    "discrepancy_precision": true,
+    "discrepancy_recall": true,
+    "false_approval_rate": false,
+    "human_intervention_rate": false,
+    "escalation_rate": false,
+    "mean_latency_ms": false,
+    "p95_latency_ms": false,
+    "total_cost_usd": false,
+    "mean_cost_usd": false
+  }
+}

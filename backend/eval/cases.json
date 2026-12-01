@@ -1,0 +1,1009 @@
+{
+  "dataset_version": "v1",
+  "generated_by": "backend/eval/generate_dataset.py",
+  "currency": "EUR",
+  "price_tolerance_pct": 0.02,
+  "amount_tolerance": 0.01,
+  "cases": [
+    {
+      "case_key": "perfect-match",
+      "title": "Rapprochement parfait, aucune exception",
+      "scenario": "Le fournisseur livre et facture exactement les quantités et les prix du bon de commande, avec le même taux de TVA.",
+      "category": "control",
+      "expected_decision": "pay",
+      "expected_discrepancy_types": [],
+      "expected_explanation": "Les trois pièces concordent : 10 et 5 unités livrées et facturées aux prix unitaires du BC (100,00 € et 240,00 €), TVA 10 %. Aucun écart détecté, la facture est payable en totalité (2 200,00 € HT).",
+      "expected_payable_amount": 2200.0,
+      "notes": "Contrôle négatif : valide la non-régression du chemin « pay ».",
+      "vendor": {
+        "name": "Atelier Mécanique du Rhône",
+        "address": "27 avenue Berthelot",
+        "city": "69007 Lyon",
+        "country": "France"
+      },
+      "buyer": {
+        "name": "Wimbee SAS",
+        "address": "12 rue des Lilas",
+        "city": "69003 Lyon",
+        "country": "France"
+      },
+      "documents": {
+        "purchase_order": "purchase_order.pdf",
+        "delivery_note": "delivery_note.pdf",
+        "invoice": "invoice.pdf"
+      },
+      "purchase_order": {
+        "number": "BC-2026-0001",
+        "date": "2026-01-12",
+        "po_reference": null,
+        "vendor": {
+          "name": "Atelier Mécanique du Rhône",
+          "address": "27 avenue Berthelot",
+          "city": "69007 Lyon",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 2200.0,
+        "tax_amount": 220.0,
+        "total_amount": 2420.0,
+        "lines": [
+          {
+            "item_number": "A-100",
+            "description": "Palier d'entraînement hydraulique",
+            "quantity": 10,
+            "unit_price": 100.0,
+            "line_total": 1000.0
+          },
+          {
+            "item_number": "A-200",
+            "description": "Vérin pneumatique double effet",
+            "quantity": 5,
+            "unit_price": 240.0,
+            "line_total": 1200.0
+          }
+        ]
+      },
+      "delivery_note": {
+        "number": "BL-2026-0001",
+        "date": "2026-01-20",
+        "po_reference": "BC-2026-0001",
+        "vendor": {
+          "name": "Atelier Mécanique du Rhône",
+          "address": "27 avenue Berthelot",
+          "city": "69007 Lyon",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "total_amount": 2200.0,
+        "lines": [
+          {
+            "item_number": "A-100",
+            "description": "Palier d'entraînement hydraulique",
+            "quantity": 10,
+            "unit_price": 100.0,
+            "line_total": 1000.0
+          },
+          {
+            "item_number": "A-200",
+            "description": "Vérin pneumatique double effet",
+            "quantity": 5,
+            "unit_price": 240.0,
+            "line_total": 1200.0
+          }
+        ]
+      },
+      "invoice": {
+        "number": "FA-2026-0001",
+        "date": "2026-01-25",
+        "due_date": "2026-02-24",
+        "po_reference": "BC-2026-0001",
+        "vendor": {
+          "name": "Atelier Mécanique du Rhône",
+          "address": "27 avenue Berthelot",
+          "city": "69007 Lyon",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 2200.0,
+        "tax_amount": 220.0,
+        "total_amount": 2420.0,
+        "lines": [
+          {
+            "item_number": "A-100",
+            "description": "Palier d'entraînement hydraulique",
+            "quantity": 10,
+            "unit_price": 100.0,
+            "line_total": 1000.0
+          },
+          {
+            "item_number": "A-200",
+            "description": "Vérin pneumatique double effet",
+            "quantity": 5,
+            "unit_price": 240.0,
+            "line_total": 1200.0
+          }
+        ]
+      }
+    },
+    {
+      "case_key": "partial-delivery",
+      "title": "Livraison partielle facturée en totalité",
+      "scenario": "Le fournisseur livre 8 unités sur 10 commandées mais facture les 10.",
+      "category": "quantity",
+      "expected_decision": "pay_partially",
+      "expected_discrepancy_types": [
+        "partial_delivery"
+      ],
+      "expected_explanation": "Le bon de livraison atteste 8 unités d'A-310 livrées sur 10 commandées ; la facture ligne 1 porte 10 unités. Seul le montant des lignes effectivement livrées est payable : 8 × 100,00 € + 50 × 2,50 € = 925,00 € HT.",
+      "expected_payable_amount": 925.0,
+      "notes": "Cas canonique du sujet (livré 8 sur 10, facturé 10).",
+      "vendor": {
+        "name": "Fournitures Industrielles SAS",
+        "address": "45 rue de la République",
+        "city": "69002 Lyon",
+        "country": "France"
+      },
+      "buyer": {
+        "name": "Wimbee SAS",
+        "address": "12 rue des Lilas",
+        "city": "69003 Lyon",
+        "country": "France"
+      },
+      "documents": {
+        "purchase_order": "purchase_order.pdf",
+        "delivery_note": "delivery_note.pdf",
+        "invoice": "invoice.pdf"
+      },
+      "purchase_order": {
+        "number": "BC-2026-0002",
+        "date": "2026-01-14",
+        "po_reference": null,
+        "vendor": {
+          "name": "Fournitures Industrielles SAS",
+          "address": "45 rue de la République",
+          "city": "69002 Lyon",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 1125.0,
+        "tax_amount": 112.5,
+        "total_amount": 1237.5,
+        "lines": [
+          {
+            "item_number": "A-310",
+            "description": "Écrou M12 galvanisé",
+            "quantity": 10,
+            "unit_price": 100.0,
+            "line_total": 1000.0
+          },
+          {
+            "item_number": "A-320",
+            "description": "Rondelle M12",
+            "quantity": 50,
+            "unit_price": 2.5,
+            "line_total": 125.0
+          }
+        ]
+      },
+      "delivery_note": {
+        "number": "BL-2026-0002",
+        "date": "2026-01-22",
+        "po_reference": "BC-2026-0002",
+        "vendor": {
+          "name": "Fournitures Industrielles SAS",
+          "address": "45 rue de la République",
+          "city": "69002 Lyon",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "total_amount": 925.0,
+        "lines": [
+          {
+            "item_number": "A-310",
+            "description": "Écrou M12 galvanisé",
+            "quantity": 8,
+            "unit_price": 100.0,
+            "line_total": 800.0
+          },
+          {
+            "item_number": "A-320",
+            "description": "Rondelle M12",
+            "quantity": 50,
+            "unit_price": 2.5,
+            "line_total": 125.0
+          }
+        ]
+      },
+      "invoice": {
+        "number": "FA-2026-0002",
+        "date": "2026-01-26",
+        "due_date": "2026-02-25",
+        "po_reference": "BC-2026-0002",
+        "vendor": {
+          "name": "Fournitures Industrielles SAS",
+          "address": "45 rue de la République",
+          "city": "69002 Lyon",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 1125.0,
+        "tax_amount": 112.5,
+        "total_amount": 1237.5,
+        "lines": [
+          {
+            "item_number": "A-310",
+            "description": "Écrou M12 galvanisé",
+            "quantity": 10,
+            "unit_price": 100.0,
+            "line_total": 1000.0
+          },
+          {
+            "item_number": "A-320",
+            "description": "Rondelle M12",
+            "quantity": 50,
+            "unit_price": 2.5,
+            "line_total": 125.0
+          }
+        ]
+      }
+    },
+    {
+      "case_key": "price-change",
+      "title": "Augmentation de prix non autorisée",
+      "scenario": "Le prix unitaire facturé dépasse de 15 % le prix du bon de commande, sans avenant ni accord.",
+      "category": "price",
+      "expected_decision": "request_correction",
+      "expected_discrepancy_types": [
+        "price_change",
+        "amount_mismatch"
+      ],
+      "expected_explanation": "Le prix unitaire facturé (977,50 €) dépasse de 15 % le prix du BC (850,00 €), très au-delà de la tolérance de 2 %. Le total facturé (1 955,00 € HT) diffère donc aussi du total commandé (1 700,00 € HT). Le fournisseur doit émettre une facture corrigée : aucun paiement n'est libéré avant correction.",
+      "expected_payable_amount": 0.0,
+      "notes": "Écart de prix de +15 % sur la ligne A-410.",
+      "vendor": {
+        "name": "Moteurs & Transmissions SA",
+        "address": "8 rue des Frères Lumière",
+        "city": "69100 Villeurbanne",
+        "country": "France"
+      },
+      "buyer": {
+        "name": "Wimbee SAS",
+        "address": "12 rue des Lilas",
+        "city": "69003 Lyon",
+        "country": "France"
+      },
+      "documents": {
+        "purchase_order": "purchase_order.pdf",
+        "delivery_note": "delivery_note.pdf",
+        "invoice": "invoice.pdf"
+      },
+      "purchase_order": {
+        "number": "BC-2026-0003",
+        "date": "2026-02-02",
+        "po_reference": null,
+        "vendor": {
+          "name": "Moteurs & Transmissions SA",
+          "address": "8 rue des Frères Lumière",
+          "city": "69100 Villeurbanne",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 1700.0,
+        "tax_amount": 170.0,
+        "total_amount": 1870.0,
+        "lines": [
+          {
+            "item_number": "B-410",
+            "description": "Pompe à engrenages 1 kW",
+            "quantity": 2,
+            "unit_price": 850.0,
+            "line_total": 1700.0
+          }
+        ]
+      },
+      "delivery_note": {
+        "number": "BL-2026-0003",
+        "date": "2026-02-09",
+        "po_reference": "BC-2026-0003",
+        "vendor": {
+          "name": "Moteurs & Transmissions SA",
+          "address": "8 rue des Frères Lumière",
+          "city": "69100 Villeurbanne",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "total_amount": 1700.0,
+        "lines": [
+          {
+            "item_number": "B-410",
+            "description": "Pompe à engrenages 1 kW",
+            "quantity": 2,
+            "unit_price": 850.0,
+            "line_total": 1700.0
+          }
+        ]
+      },
+      "invoice": {
+        "number": "FA-2026-0003",
+        "date": "2026-02-10",
+        "due_date": "2026-03-12",
+        "po_reference": "BC-2026-0003",
+        "vendor": {
+          "name": "Moteurs & Transmissions SA",
+          "address": "8 rue des Frères Lumière",
+          "city": "69100 Villeurbanne",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 1955.0,
+        "tax_amount": 195.5,
+        "total_amount": 2150.5,
+        "lines": [
+          {
+            "item_number": "B-410",
+            "description": "Pompe à engrenages 1 kW",
+            "quantity": 2,
+            "unit_price": 977.5,
+            "line_total": 1955.0
+          }
+        ]
+      }
+    },
+    {
+      "case_key": "extra-item",
+      "title": "Article facturé absent du bon de commande",
+      "scenario": "La facture comporte une ligne de gilets de sécurité qui ne figure sur aucun bon de commande.",
+      "category": "extra_item",
+      "expected_decision": "request_correction",
+      "expected_discrepancy_types": [
+        "extra_item",
+        "amount_mismatch"
+      ],
+      "expected_explanation": "La facture comporte la ligne C-520 « Gilet haute visibilité » (5 × 12,00 € = 60,00 €) qui ne figure sur aucun bon de commande : le total facturé (430,00 € HT) dépasse le total commandé (370,00 € HT). La facture doit être corrigée avant tout paiement.",
+      "expected_payable_amount": 0.0,
+      "notes": "Article facturé hors commande.",
+      "vendor": {
+        "name": "EPI Provence",
+        "address": "3 chemin des Cigales",
+        "city": "13006 Marseille",
+        "country": "France"
+      },
+      "buyer": {
+        "name": "Wimbee SAS",
+        "address": "12 rue des Lilas",
+        "city": "69003 Lyon",
+        "country": "France"
+      },
+      "documents": {
+        "purchase_order": "purchase_order.pdf",
+        "delivery_note": "delivery_note.pdf",
+        "invoice": "invoice.pdf"
+      },
+      "purchase_order": {
+        "number": "BC-2026-0004",
+        "date": "2026-02-05",
+        "po_reference": null,
+        "vendor": {
+          "name": "EPI Provence",
+          "address": "3 chemin des Cigales",
+          "city": "13006 Marseille",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 370.0,
+        "tax_amount": 37.0,
+        "total_amount": 407.0,
+        "lines": [
+          {
+            "item_number": "C-510",
+            "description": "Casque de chantier blanc",
+            "quantity": 20,
+            "unit_price": 18.5,
+            "line_total": 370.0
+          }
+        ]
+      },
+      "delivery_note": {
+        "number": "BL-2026-0004",
+        "date": "2026-02-12",
+        "po_reference": "BC-2026-0004",
+        "vendor": {
+          "name": "EPI Provence",
+          "address": "3 chemin des Cigales",
+          "city": "13006 Marseille",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "total_amount": 370.0,
+        "lines": [
+          {
+            "item_number": "C-510",
+            "description": "Casque de chantier blanc",
+            "quantity": 20,
+            "unit_price": 18.5,
+            "line_total": 370.0
+          }
+        ]
+      },
+      "invoice": {
+        "number": "FA-2026-0004",
+        "date": "2026-02-16",
+        "due_date": "2026-03-18",
+        "po_reference": "BC-2026-0004",
+        "vendor": {
+          "name": "EPI Provence",
+          "address": "3 chemin des Cigales",
+          "city": "13006 Marseille",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 430.0,
+        "tax_amount": 43.0,
+        "total_amount": 473.0,
+        "lines": [
+          {
+            "item_number": "C-510",
+            "description": "Casque de chantier blanc",
+            "quantity": 20,
+            "unit_price": 18.5,
+            "line_total": 370.0
+          },
+          {
+            "item_number": "C-520",
+            "description": "Gilet haute visibilité",
+            "quantity": 5,
+            "unit_price": 12.0,
+            "line_total": 60.0
+          }
+        ]
+      }
+    },
+    {
+      "case_key": "missing-item",
+      "title": "Ligne du bon de commande non facturée",
+      "scenario": "Une ligne du BC (30 lunettes de protection) n'a été ni livrée ni facturée : la facture est incomplète.",
+      "category": "missing_item",
+      "expected_decision": "pay_partially",
+      "expected_discrepancy_types": [
+        "missing_item",
+        "amount_mismatch"
+      ],
+      "expected_explanation": "La ligne D-620 « Lunettes de protection incolore » (30 × 9,90 € = 297,00 €) figure au BC mais n'a été ni livrée (absente du BL) ni facturée : le total facturé (420,00 € HT) est inférieur au total commandé (717,00 € HT). La ligne conforme livrée et facturée est payable (100 × 4,20 € = 420,00 € HT) ; la ligne manquante doit être régularisée avec le fournisseur.",
+      "expected_payable_amount": 420.0,
+      "notes": "Ligne du BC non facturée (et non livrée) : seul le montant livré est payable.",
+      "vendor": {
+        "name": "Securit'Pro Distribution",
+        "address": "22 avenue Jean Jaurès",
+        "city": "69003 Lyon",
+        "country": "France"
+      },
+      "buyer": {
+        "name": "Wimbee SAS",
+        "address": "12 rue des Lilas",
+        "city": "69003 Lyon",
+        "country": "France"
+      },
+      "documents": {
+        "purchase_order": "purchase_order.pdf",
+        "delivery_note": "delivery_note.pdf",
+        "invoice": "invoice.pdf"
+      },
+      "purchase_order": {
+        "number": "BC-2026-0005",
+        "date": "2026-02-11",
+        "po_reference": null,
+        "vendor": {
+          "name": "Securit'Pro Distribution",
+          "address": "22 avenue Jean Jaurès",
+          "city": "69003 Lyon",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 717.0,
+        "tax_amount": 71.7,
+        "total_amount": 788.7,
+        "lines": [
+          {
+            "item_number": "D-610",
+            "description": "Gants anti-coupure niveau 5",
+            "quantity": 100,
+            "unit_price": 4.2,
+            "line_total": 420.0
+          },
+          {
+            "item_number": "D-620",
+            "description": "Lunettes de protection incolore",
+            "quantity": 30,
+            "unit_price": 9.9,
+            "line_total": 297.0
+          }
+        ]
+      },
+      "delivery_note": {
+        "number": "BL-2026-0005",
+        "date": "2026-02-19",
+        "po_reference": "BC-2026-0005",
+        "vendor": {
+          "name": "Securit'Pro Distribution",
+          "address": "22 avenue Jean Jaurès",
+          "city": "69003 Lyon",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "total_amount": 420.0,
+        "lines": [
+          {
+            "item_number": "D-610",
+            "description": "Gants anti-coupure niveau 5",
+            "quantity": 100,
+            "unit_price": 4.2,
+            "line_total": 420.0
+          }
+        ]
+      },
+      "invoice": {
+        "number": "FA-2026-0005",
+        "date": "2026-02-20",
+        "due_date": "2026-03-22",
+        "po_reference": "BC-2026-0005",
+        "vendor": {
+          "name": "Securit'Pro Distribution",
+          "address": "22 avenue Jean Jaurès",
+          "city": "69003 Lyon",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 420.0,
+        "tax_amount": 42.0,
+        "total_amount": 462.0,
+        "lines": [
+          {
+            "item_number": "D-610",
+            "description": "Gants anti-coupure niveau 5",
+            "quantity": 100,
+            "unit_price": 4.2,
+            "line_total": 420.0
+          }
+        ]
+      }
+    },
+    {
+      "case_key": "undelivered-item",
+      "title": "Article facturé mais non livré",
+      "scenario": "Les 6 capteurs de température sont facturés alors que le bon de livraison n'atteste que les 4 servomoteurs.",
+      "category": "undelivered_item",
+      "expected_decision": "pay_partially",
+      "expected_discrepancy_types": [
+        "undelivered_item"
+      ],
+      "expected_explanation": "Le BL n'atteste que la livraison de 4 servomoteurs E-710 ; les 6 capteurs E-720 (270,00 €) sont facturés sans avoir été reçus. Les lignes effectivement livrées sont payables : 4 × 320,00 € = 1 280,00 € HT.",
+      "expected_payable_amount": 1280.0,
+      "notes": "Ligne facturée sans réception : paiement partiel des lignes livrées.",
+      "vendor": {
+        "name": "Automatismes du Rhône",
+        "address": "16 rue de la Villette",
+        "city": "69100 Villeurbanne",
+        "country": "France"
+      },
+      "buyer": {
+        "name": "Wimbee SAS",
+        "address": "12 rue des Lilas",
+        "city": "69003 Lyon",
+        "country": "France"
+      },
+      "documents": {
+        "purchase_order": "purchase_order.pdf",
+        "delivery_note": "delivery_note.pdf",
+        "invoice": "invoice.pdf"
+      },
+      "purchase_order": {
+        "number": "BC-2026-0006",
+        "date": "2026-02-17",
+        "po_reference": null,
+        "vendor": {
+          "name": "Automatismes du Rhône",
+          "address": "16 rue de la Villette",
+          "city": "69100 Villeurbanne",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 1550.0,
+        "tax_amount": 155.0,
+        "total_amount": 1705.0,
+        "lines": [
+          {
+            "item_number": "E-710",
+            "description": "Servomoteur 24 V 400 W",
+            "quantity": 4,
+            "unit_price": 320.0,
+            "line_total": 1280.0
+          },
+          {
+            "item_number": "E-720",
+            "description": "Capteur de température Pt100",
+            "quantity": 6,
+            "unit_price": 45.0,
+            "line_total": 270.0
+          }
+        ]
+      },
+      "delivery_note": {
+        "number": "BL-2026-0006",
+        "date": "2026-02-25",
+        "po_reference": "BC-2026-0006",
+        "vendor": {
+          "name": "Automatismes du Rhône",
+          "address": "16 rue de la Villette",
+          "city": "69100 Villeurbanne",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "total_amount": 1280.0,
+        "lines": [
+          {
+            "item_number": "E-710",
+            "description": "Servomoteur 24 V 400 W",
+            "quantity": 4,
+            "unit_price": 320.0,
+            "line_total": 1280.0
+          }
+        ]
+      },
+      "invoice": {
+        "number": "FA-2026-0006",
+        "date": "2026-02-27",
+        "due_date": "2026-03-29",
+        "po_reference": "BC-2026-0006",
+        "vendor": {
+          "name": "Automatismes du Rhône",
+          "address": "16 rue de la Villette",
+          "city": "69100 Villeurbanne",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 1550.0,
+        "tax_amount": 155.0,
+        "total_amount": 1705.0,
+        "lines": [
+          {
+            "item_number": "E-710",
+            "description": "Servomoteur 24 V 400 W",
+            "quantity": 4,
+            "unit_price": 320.0,
+            "line_total": 1280.0
+          },
+          {
+            "item_number": "E-720",
+            "description": "Capteur de température Pt100",
+            "quantity": 6,
+            "unit_price": 45.0,
+            "line_total": 270.0
+          }
+        ]
+      }
+    },
+    {
+      "case_key": "tax-mismatch",
+      "title": "Taux de TVA facturé non conforme",
+      "scenario": "La facture applique une TVA de 20 % alors que le BC et le BL sont en TVA 10 %.",
+      "category": "tax",
+      "expected_decision": "request_correction",
+      "expected_discrepancy_types": [
+        "tax_mismatch"
+      ],
+      "expected_explanation": "La facture applique une TVA de 20 % (190,00 €) alors que le BC et la livraison sont en TVA 10 % (95,00 €) : écart de 10 points, très au-delà de la tolérance de 0,1 %. La facture doit être corrigée sur la TVA avant paiement.",
+      "expected_payable_amount": 0.0,
+      "notes": "Taux de TVA facturé 20 % au lieu de 10 %.",
+      "vendor": {
+        "name": "Tapis & Sols Techniques",
+        "address": "5 avenue Aristide Briand",
+        "city": "38000 Grenoble",
+        "country": "France"
+      },
+      "buyer": {
+        "name": "Wimbee SAS",
+        "address": "12 rue des Lilas",
+        "city": "69003 Lyon",
+        "country": "France"
+      },
+      "documents": {
+        "purchase_order": "purchase_order.pdf",
+        "delivery_note": "delivery_note.pdf",
+        "invoice": "invoice.pdf"
+      },
+      "purchase_order": {
+        "number": "BC-2026-0007",
+        "date": "2026-03-02",
+        "po_reference": null,
+        "vendor": {
+          "name": "Tapis & Sols Techniques",
+          "address": "5 avenue Aristide Briand",
+          "city": "38000 Grenoble",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 950.0,
+        "tax_amount": 95.0,
+        "total_amount": 1045.0,
+        "lines": [
+          {
+            "item_number": "F-810",
+            "description": "Tapis antistatique 1 m²",
+            "quantity": 10,
+            "unit_price": 95.0,
+            "line_total": 950.0
+          }
+        ]
+      },
+      "delivery_note": {
+        "number": "BL-2026-0007",
+        "date": "2026-03-08",
+        "po_reference": "BC-2026-0007",
+        "vendor": {
+          "name": "Tapis & Sols Techniques",
+          "address": "5 avenue Aristide Briand",
+          "city": "38000 Grenoble",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "total_amount": 950.0,
+        "lines": [
+          {
+            "item_number": "F-810",
+            "description": "Tapis antistatique 1 m²",
+            "quantity": 10,
+            "unit_price": 95.0,
+            "line_total": 950.0
+          }
+        ]
+      },
+      "invoice": {
+        "number": "FA-2026-0007",
+        "date": "2026-03-09",
+        "due_date": "2026-04-08",
+        "po_reference": "BC-2026-0007",
+        "vendor": {
+          "name": "Tapis & Sols Techniques",
+          "address": "5 avenue Aristide Briand",
+          "city": "38000 Grenoble",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 20.0,
+        "subtotal": 950.0,
+        "tax_amount": 190.0,
+        "total_amount": 1140.0,
+        "lines": [
+          {
+            "item_number": "F-810",
+            "description": "Tapis antistatique 1 m²",
+            "quantity": 10,
+            "unit_price": 95.0,
+            "line_total": 950.0
+          }
+        ]
+      }
+    },
+    {
+      "case_key": "no-delivery-note",
+      "title": "Facture sans bon de livraison",
+      "scenario": "Le dossier ne contient aucun bon de livraison : la réception n'est pas prouvée et le rapprochement à trois voies est impossible.",
+      "category": "delivery",
+      "expected_decision": "request_correction",
+      "expected_discrepancy_types": [
+        "missing_delivery_note",
+        "undelivered_item"
+      ],
+      "expected_explanation": "Aucun bon de livraison n'accompagne le dossier : la réception du chariot électrique n'est pas prouvée. Le rapprochement à trois voies est donc incomplet : le moteur signale un BL absent (MISSING_DELIVERY_NOTE) et une ligne facturée non livrée (UNDELIVERED_ITEM). La facture ne peut pas être libérée sans preuve de livraison : une attestation de réception (ou une facture corrigée) est demandée avant paiement.",
+      "expected_payable_amount": 0.0,
+      "notes": "Cas sans BL : la pièce de réception est absente, la facture n'est pas libérée.",
+      "vendor": {
+        "name": "Convoyage Express Fret",
+        "address": "9 route de Grenoble",
+        "city": "38000 Grenoble",
+        "country": "France"
+      },
+      "buyer": {
+        "name": "Wimbee SAS",
+        "address": "12 rue des Lilas",
+        "city": "69003 Lyon",
+        "country": "France"
+      },
+      "documents": {
+        "purchase_order": "purchase_order.pdf",
+        "delivery_note": null,
+        "invoice": "invoice.pdf"
+      },
+      "purchase_order": {
+        "number": "BC-2026-0008",
+        "date": "2026-03-05",
+        "po_reference": null,
+        "vendor": {
+          "name": "Convoyage Express Fret",
+          "address": "9 route de Grenoble",
+          "city": "38000 Grenoble",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 1850.0,
+        "tax_amount": 185.0,
+        "total_amount": 2035.0,
+        "lines": [
+          {
+            "item_number": "G-910",
+            "description": "Chariot électrique 500 kg",
+            "quantity": 1,
+            "unit_price": 1850.0,
+            "line_total": 1850.0
+          }
+        ]
+      },
+      "delivery_note": null,
+      "invoice": {
+        "number": "FA-2026-0008",
+        "date": "2026-03-11",
+        "due_date": "2026-04-10",
+        "po_reference": "BC-2026-0008",
+        "vendor": {
+          "name": "Convoyage Express Fret",
+          "address": "9 route de Grenoble",
+          "city": "38000 Grenoble",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 1850.0,
+        "tax_amount": 185.0,
+        "total_amount": 2035.0,
+        "lines": [
+          {
+            "item_number": "G-910",
+            "description": "Chariot électrique 500 kg",
+            "quantity": 1,
+            "unit_price": 1850.0,
+            "line_total": 1850.0
+          }
+        ]
+      }
+    },
+    {
+      "case_key": "high-value-escalation",
+      "title": "Écart de prix au-dessus du seuil d'escalade",
+      "scenario": "Le prix d'un motoréducteur est facturé 10 % plus cher que le BC et la facture dépasse le seuil d'escalade de 5 000 €.",
+      "category": "escalation",
+      "expected_decision": "escalate",
+      "expected_discrepancy_types": [
+        "price_change",
+        "amount_mismatch"
+      ],
+      "expected_explanation": "Le motoréducteur est facturé 1 320,00 € au lieu de 1 200,00 € (+10 %, hors tolérance) ; le total facturé (9 140,00 € HT) diffère donc du total commandé (8 900,00 € HT) et le montant TTC de la facture (10 054,00 €) dépasse le seuil d'escalade de 5 000,00 € : la décision est remontée à un acheteur humain avant tout paiement.",
+      "expected_payable_amount": 0.0,
+      "notes": "Montant HT facturé 9 140,00 € > seuil d'escalade 5 000,00 €.",
+      "vendor": {
+        "name": "Lignes de Convoyage International",
+        "address": "31 avenue de l'Europe",
+        "city": "69190 Massy",
+        "country": "France"
+      },
+      "buyer": {
+        "name": "Wimbee SAS",
+        "address": "12 rue des Lilas",
+        "city": "69003 Lyon",
+        "country": "France"
+      },
+      "documents": {
+        "purchase_order": "purchase_order.pdf",
+        "delivery_note": "delivery_note.pdf",
+        "invoice": "invoice.pdf"
+      },
+      "purchase_order": {
+        "number": "BC-2026-0009",
+        "date": "2026-03-16",
+        "po_reference": null,
+        "vendor": {
+          "name": "Lignes de Convoyage International",
+          "address": "31 avenue de l'Europe",
+          "city": "69190 Massy",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 8900.0,
+        "tax_amount": 890.0,
+        "total_amount": 9790.0,
+        "lines": [
+          {
+            "item_number": "H-950",
+            "description": "Convoyeur à bande 12 m",
+            "quantity": 1,
+            "unit_price": 6500.0,
+            "line_total": 6500.0
+          },
+          {
+            "item_number": "H-960",
+            "description": "Motoréducteur 1,5 kW",
+            "quantity": 2,
+            "unit_price": 1200.0,
+            "line_total": 2400.0
+          }
+        ]
+      },
+      "delivery_note": {
+        "number": "BL-2026-0009",
+        "date": "2026-03-24",
+        "po_reference": "BC-2026-0009",
+        "vendor": {
+          "name": "Lignes de Convoyage International",
+          "address": "31 avenue de l'Europe",
+          "city": "69190 Massy",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "total_amount": 8900.0,
+        "lines": [
+          {
+            "item_number": "H-950",
+            "description": "Convoyeur à bande 12 m",
+            "quantity": 1,
+            "unit_price": 6500.0,
+            "line_total": 6500.0
+          },
+          {
+            "item_number": "H-960",
+            "description": "Motoréducteur 1,5 kW",
+            "quantity": 2,
+            "unit_price": 1200.0,
+            "line_total": 2400.0
+          }
+        ]
+      },
+      "invoice": {
+        "number": "FA-2026-0009",
+        "date": "2026-03-26",
+        "due_date": "2026-04-25",
+        "po_reference": "BC-2026-0009",
+        "vendor": {
+          "name": "Lignes de Convoyage International",
+          "address": "31 avenue de l'Europe",
+          "city": "69190 Massy",
+          "country": "France"
+        },
+        "currency": "EUR",
+        "tax_rate": 10.0,
+        "subtotal": 9140.0,
+        "tax_amount": 914.0,
+        "total_amount": 10054.0,
+        "lines": [
+          {
+            "item_number": "H-950",
+            "description": "Convoyeur à bande 12 m",
+            "quantity": 1,
+            "unit_price": 6500.0,
+            "line_total": 6500.0
+          },
+          {
+            "item_number": "H-960",
+            "description": "Motoréducteur 1,5 kW",
+            "quantity": 2,
+            "unit_price": 1320.0,
+            "line_total": 2640.0
+          }
+        ]
+      }
+    }
+  ]
+}

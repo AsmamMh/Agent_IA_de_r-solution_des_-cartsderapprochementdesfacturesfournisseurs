@@ -1,0 +1,14 @@
+{
+  "case_key": "high-value-escalation",
+  "title": "Écart de prix au-dessus du seuil d'escalade",
+  "scenario": "Le prix d'un motoréducteur est facturé 10 % plus cher que le BC et la facture dépasse le seuil d'escalade de 5 000 €.",
+  "category": "escalation",
+  "expected_decision": "escalate",
+  "expected_discrepancy_types": [
+    "price_change",
+    "amount_mismatch"
+  ],
+  "expected_explanation": "Le motoréducteur est facturé 1 320,00 € au lieu de 1 200,00 € (+10 %, hors tolérance) ; le total facturé (9 140,00 € HT) diffère donc du total commandé (8 900,00 € HT) et le montant TTC de la facture (10 054,00 €) dépasse le seuil d'escalade de 5 000,00 € : la décision est remontée à un acheteur humain avant tout paiement.",
+  "expected_payable_amount": 0.0,
+  "notes": "Montant HT facturé 9 140,00 € > seuil d'escalade 5 000,00 €."
+}

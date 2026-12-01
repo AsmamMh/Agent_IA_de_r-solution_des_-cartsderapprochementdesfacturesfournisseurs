@@ -1,0 +1,54 @@
+# ==============================================================================
+# Local environment override - S3 storage service
+# ==============================================================================
+# Use when `minio/minio:latest` cannot be pulled from Docker Hub:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+#
+# Why this exists:
+#   - Docker Hub now gates anonymous pulls of the `minio/minio` repository
+#     (HTTP 401 for anonymous tokens), and MinIO's official mirror
+#     `quay.io/minio/minio` is unreachable behind corporate HTTP proxies.
+#   - `adobe/s3mock` is a fully S3-API-compatible in-memory replacement that
+#     is pullable, so the whole stack still runs end to end.
+#
+# Differences vs. MinIO:
+#   - No web console. The MinIO console (http://localhost:9101) is not
+#     available; s3mock serves only the S3 API on http://localhost:9100.
+#   - Data is in-memory: uploaded files are lost when the container restarts.
+#   - The `invoiceflow` bucket is created on first use by the backend
+#     (see backend/src/services/storage.py::_ensure_bucket_exists).
+#
+# On a normal machine, plain `docker compose up -d` with minio/minio works
+# and you do not need this file at all.
+# ==============================================================================
+
+services:
+  minio:
+    image: adobe/s3mock:latest
+    # Replace MinIO's `server /data --console-address :9001` entrypoint args.
+    command: ["-Dhttp.port=9090", "-Dhttps.port=9191"]
+    environment:
+      INITIALBUCKETS: invoiceflow
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin
+    ports: !override
+      # Host ports moved off 9100/9101: Docker Desktop's port-forward proxy on
+      # this machine keeps those sockets reserved after a container is replaced.
+      # The backend talks to the service over the internal Docker network
+      # (minio:9090), so these host ports only matter for manual S3 access.
+      - "9200:9090"
+      - "9201:9191"
+    # s3mock has no curl/wget in the image; rely on service_started instead.
+    healthcheck:
+      disable: true
+
+  backend:
+    environment:
+      # s3mock serves the S3 API on 9090 (HTTP) / 9191 (HTTPS), MinIO on 9000/9001.
+      MINIO_ENDPOINT: minio:9090
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_started

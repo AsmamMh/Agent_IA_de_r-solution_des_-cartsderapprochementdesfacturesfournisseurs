@@ -1,0 +1,11 @@
+{
+  "case_key": "perfect-match",
+  "title": "Rapprochement parfait, aucune exception",
+  "scenario": "Le fournisseur livre et facture exactement les quantités et les prix du bon de commande, avec le même taux de TVA.",
+  "category": "control",
+  "expected_decision": "pay",
+  "expected_discrepancy_types": [],
+  "expected_explanation": "Les trois pièces concordent : 10 et 5 unités livrées et facturées aux prix unitaires du BC (100,00 € et 240,00 €), TVA 10 %. Aucun écart détecté, la facture est payable en totalité (2 200,00 € HT).",
+  "expected_payable_amount": 2200.0,
+  "notes": "Contrôle négatif : valide la non-régression du chemin « pay »."
+}

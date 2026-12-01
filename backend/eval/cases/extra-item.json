@@ -1,0 +1,14 @@
+{
+  "case_key": "extra-item",
+  "title": "Article facturé absent du bon de commande",
+  "scenario": "La facture comporte une ligne de gilets de sécurité qui ne figure sur aucun bon de commande.",
+  "category": "extra_item",
+  "expected_decision": "request_correction",
+  "expected_discrepancy_types": [
+    "extra_item",
+    "amount_mismatch"
+  ],
+  "expected_explanation": "La facture comporte la ligne C-520 « Gilet haute visibilité » (5 × 12,00 € = 60,00 €) qui ne figure sur aucun bon de commande : le total facturé (430,00 € HT) dépasse le total commandé (370,00 € HT). La facture doit être corrigée avant tout paiement.",
+  "expected_payable_amount": 0.0,
+  "notes": "Article facturé hors commande."
+}
